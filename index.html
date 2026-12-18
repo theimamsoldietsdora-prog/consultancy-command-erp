@@ -3,623 +3,444 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>غرفة عمليات المكتب الاستشاري الهندسي</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>المكتب الاستشاري الهندسي - Gemini Vision</title>
   <style>
     :root {
-      --navy: #0f172a;
-      --slate: #334155;
-      --amber: #d97706;
-      --bg: #f1f5f9;
+      --bg: #0f172a;
+      --panel: #1e293b;
       --card: #ffffff;
-      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #d97706;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
       --ok: #15803d;
-      --warn: #b45309;
-      --bad: #b91c1c;
+      --border: #cbd5e1;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Cairo", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--navy);
-      min-height: 100vh;
-    }
-    .app {
-      display: grid;
-      grid-template-columns: 310px 1fr;
-      min-height: 100vh;
-    }
-    @media (max-width: 900px) {
-      .app { grid-template-columns: 1fr; }
-    }
-    .sidebar {
-      background: var(--navy);
-      color: #fff;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .brand {
-      font-weight: 800;
-      font-size: 1.05rem;
-      border-bottom: 1px solid rgba(255,255,255,.12);
-      padding-bottom: 12px;
-    }
-    .brand span { color: #fbbf24; display: block; font-size: .8rem; font-weight: 600; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header { background: var(--panel); color: #fff; padding: 16px; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+    .container { max-width: 920px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
     .btn {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: .9rem;
+      width: 100%; border: 0; border-radius: 10px; padding: 12px 14px;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer;
     }
-    .btn-amber { background: var(--amber); color: #fff; }
-    .btn-light { background: rgba(255,255,255,.12); color: #fff; }
-    .btn-navy { background: var(--navy); color: #fff; }
-    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
-    .proj-list { display: flex; flex-direction: column; gap: 8px; overflow: auto; }
-    .proj-item {
-      text-align: right;
-      background: rgba(255,255,255,.06);
-      border: 1px solid transparent;
-      color: #fff;
-      border-radius: 10px;
-      padding: 10px 12px;
-      cursor: pointer;
-      font-family: inherit;
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-dark { background: var(--panel); color: #fff; }
+    .btn-light { background: #e2e8f0; color: var(--text); }
+    .project-item {
+      background: var(--panel); color: #fff; border-radius: 10px; padding: 12px 14px;
+      cursor: pointer; border: 2px solid transparent;
     }
-    .proj-item.active { border-color: #fbbf24; background: rgba(217,119,6,.22); }
-    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 6px; }
-    .dot-ok { background: #22c55e; }
-    .dot-warn { background: #f59e0b; }
-    .dot-bad { background: #ef4444; }
-    .main { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .topbar {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
+    .project-item.active { border-color: var(--accent); background: #292524; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric { border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .metric .val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+    .alert { background: var(--danger-bg); color: var(--danger); border-radius: 10px; padding: 12px; font-size: 0.9rem; line-height: 1.6; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .tab { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; cursor: pointer; font-weight: 700; }
+    .tab.active { background: var(--panel); color: #fff; border-color: var(--panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: right; }
+    .badge-stop { background: #fee2e2; color: var(--danger); padding: 4px 8px; border-radius: 6px; font-weight: 700; display: inline-block; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
     }
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .kpi-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-family: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; }
-    .alert-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #7f1d1d;
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .rec-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #78350f;
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(15,23,42,.6);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-bg.open { display: flex; }
+    .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff; border-radius: 16px; max-width: 640px; width: 100%;
-      max-height: 90vh; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+      background: #fff; width: 100%; max-width: 520px; border-radius: 14px;
+      padding: 18px; max-height: 90vh; overflow-y: auto; display: grid; gap: 10px;
     }
-    input, select, textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--border);
-      border-radius: 9px; font-family: inherit; font-size: .9rem;
+    input, textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-size: 0.92rem;
     }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
-    .b-ok { background: #dcfce7; color: var(--ok); }
-    .b-warn { background: #fef3c7; color: var(--warn); }
-    .b-bad { background: #fee2e2; color: var(--bad); }
-    pre {
-      background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 10px;
-      white-space: pre-wrap; font-family: "Cairo", monospace; font-size: .85rem;
+    .result-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 0.88rem; white-space: pre-wrap; line-height: 1.6;
     }
-    @media print {
-      .sidebar, .topbar .actions, .tabs, .no-print { display: none !important; }
-      .app { grid-template-columns: 1fr; }
+    .err-box {
+      background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca;
+      border-radius: 10px; padding: 10px; font-size: 0.86rem; display: none;
     }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      المكتب الاستشاري الهندسي
-      <span>غرفة عمليات وإدارة المشاريع • Gemini Vision</span>
-    </div>
-    <button class="btn btn-amber" onclick="openModal('smartModal')">+ تأسيس مشروع ذكي (صور)</button>
-    <button class="btn btn-light" onclick="openModal('addModal')">+ إضافة مشروع يدوي</button>
-    <div class="proj-list" id="projectList"></div>
-    <div style="margin-top:auto; display:grid; gap:8px;">
-      <button class="btn btn-light" onclick="openModal('settingsModal')">إعدادات Gemini و Firebase</button>
-      <button class="btn btn-light" onclick="exportJSON()">تصدير نسخة احتياطية JSON</button>
-    </div>
-  </aside>
+  <header>
+    <h1>المكتب الاستشاري الهندسي</h1>
+    <p>غرفة عمليات وإدارة المشاريع • Gemini Vision</p>
+  </header>
 
-  <main class="main">
-    <div class="topbar">
-      <div>
-        <h2 id="pTitle" style="margin:0; font-size:1.25rem;"></h2>
-        <div id="pMeta" style="color:var(--slate); font-size:.88rem;"></div>
-      </div>
-      <div class="actions" style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-outline" id="ownerBtn" onclick="toggleOwnerMode()">وضع عرض المالك: مغلق</button>
-        <button class="btn btn-navy" onclick="window.print()">طباعة / PDF</button>
-      </div>
-    </div>
+  <main class="container">
+    <button class="btn btn-accent" id="openVisionBtn">+ تأسيس مشروع ذكي (صور)</button>
+    <button class="btn btn-dark" id="addManualBtn">+ إضافة مشروع يدوي</button>
 
-    <div class="kpis" id="kpis"></div>
-    <div id="crisisBanner"></div>
+    <div id="projectsList" style="display:grid;gap:8px;"></div>
+    <button class="btn btn-dark" id="openSettingsBtn">إعدادات Firebase و Gemini</button>
+    <button class="btn btn-dark" id="exportJsonBtn">تصدير نسخة احتياطية JSON</button>
 
-    <div class="tabs" id="tabs">
-      <button class="tab active" data-tab="schedule" onclick="switchTab('schedule')">جدول التقدم والاستدراك</button>
-      <button class="tab" data-tab="payments" onclick="switchTab('payments')">الدفعات وتوصية AI</button>
-      <button class="tab" data-tab="contract" onclick="switchTab('contract')">منشئ العقد الذكي</button>
-      <button class="tab" data-tab="qc" onclick="switchTab('qc')">الجودة والعزل (العراق)</button>
-      <button class="tab" data-tab="risks" onclick="switchTab('risks')">المخاطر وأوامر التغيير</button>
-      <button class="tab" data-tab="contractors" onclick="switchTab('contractors')">مقارنة المقاولين</button>
-    </div>
-
-    <div class="card" id="tabContent"></div>
+    <section class="card" id="projectWorkspace"></section>
   </main>
-</div>
 
-<!-- Smart Intake Modal -->
-<div class="modal-bg" id="smartModal">
-  <div class="modal">
-    <h3 style="margin:0;">تأسيس مشروع ذكي (Gemini Vision)</h3>
-    <p style="margin:0; color:var(--slate); font-size:.88rem;">ارفع صوراً للمخططات، التندر (BOQ)، وجدول التقدم لتحليلها وتوليد عقد ومراحل تلقائية.</p>
-    <input type="file" id="smartFiles" accept="image/*" multiple />
-    <div class="row">
-      <input id="smartName" placeholder="اسم المشروع (مثال: دار سكنية - المنصور)" />
-      <input id="smartBudget" type="number" placeholder="قيمة التندر / العقد (دينار)" />
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn btn-amber" onclick="runSmartAnalysis(false)">تحليل عبر Gemini Vision</button>
-      <button class="btn btn-outline" onclick="runSmartAnalysis(true)">تجربة بالمحاكاة الفورية</button>
-      <button class="btn btn-outline" onclick="closeModal('smartModal')">إغلاق</button>
-    </div>
-    <div id="smartDraft"></div>
-  </div>
-</div>
-
-<!-- Manual Add Modal -->
-<div class="modal-bg" id="addModal">
-  <div class="modal">
-    <h3 style="margin:0;">إضافة مشروع جديد</h3>
-    <input id="mName" placeholder="اسم المشروع" />
-    <div class="row">
-      <input id="mClient" placeholder="الجهة المستفيدة" />
-      <input id="mContractor" placeholder="المقاول" />
-    </div>
-    <div class="row">
-      <input id="mContractValue" type="number" placeholder="قيمة العقد الإجمالية" />
-      <input id="mFee" type="number" placeholder="أتعاب المكتب الاستشاري" />
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-navy" onclick="addProjectManual()">حفظ المشروع</button>
-      <button class="btn btn-outline" onclick="closeModal('addModal')">إلغاء</button>
+  <!-- Modal: Settings -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin:0;">إعدادات Firebase و Gemini (محلية على المتصفح)</h3>
+      <input type="password" id="geminiKeyInput" placeholder="Gemini API Key (لا يُرفع إلى GitHub)" />
+      <textarea id="firebaseJsonInput" rows="4" placeholder='مثال: Firebase Config JSON {"databaseURL":"https://...firebaseio.com"}'></textarea>
+      <div class="row-actions">
+        <button class="btn btn-dark" style="flex:1;" id="saveSettingsBtn">حفظ الإعدادات</button>
+        <button class="btn btn-light" style="flex:1;" id="closeSettingsBtn">إغلاق</button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Settings Modal -->
-<div class="modal-bg" id="settingsModal">
-  <div class="modal">
-    <h3 style="margin:0;">إعدادات Gemini و Firebase (محلية على المتصفح)</h3>
-    <input id="cfgGeminiKey" type="password" placeholder="Gemini API Key (لا يُرفع إلى GitHub)" />
-    <textarea id="cfgFirebase" rows="4" placeholder='Firebase Config JSON مثال: {"databaseURL":"https://...firebaseio.com"}'></textarea>
-    <div style="display:flex; gap:8px;">
-      <button class="btn btn-navy" onclick="saveSettings()">حفظ الإعدادات</button>
-      <button class="btn btn-outline" onclick="closeModal('settingsModal')">إغلاق</button>
+  <!-- Modal: Smart Project Vision -->
+  <div class="modal-backdrop" id="visionModal">
+    <div class="modal">
+      <h3 style="margin:0;">تأسيس مشروع ذكي (Gemini Vision)</h3>
+      <p style="margin:0;color:var(--muted);font-size:0.86rem;">
+        ارفع صوراً للمخططات، التندر (BOQ)، وجدول التقدم لتحليلها وتوليد عقد ومراحل تلقائية.
+      </p>
+      <input type="file" id="visionFiles" accept="image/*" />
+      <input type="text" id="visionProjectName" placeholder="اسم المشروع (مثال: دار سكنية - المنصور)" />
+      <input type="text" id="visionTenderValue" placeholder="قيمة التندر / العقد (دينار)" />
+
+      <div class="row-actions">
+        <button class="btn btn-accent" style="flex:1;" id="runGeminiVisionBtn">تحليل عبر Gemini Vision</button>
+        <button class="btn btn-light" style="flex:1;" id="runSimulationBtn">تجربة بالمحاكاة الفورية</button>
+      </div>
+      <button class="btn btn-light" id="closeVisionBtn">إغلاق</button>
+
+      <div class="err-box" id="visionErrorBox"></div>
+      <div class="result-box" id="visionResultBox" style="display:none;"></div>
+      <button class="btn btn-dark" id="commitProjectBtn" style="display:none;">اعتماد وتثبيت المشروع</button>
     </div>
   </div>
-</div>
 
-<script>
-const STORAGE_KEY = "consultancy_erp_v1";
-const SETTINGS_KEY = "consultancy_erp_cfg_v1";
+  <script>
+    const STORAGE_KEYS = {
+      projects: "erp_projects_v1",
+      activeId: "erp_active_project_v1",
+      geminiKey: "gemini_api_key",
+      firebaseCfg: "firebase_config_json"
+    };
 
-const DEFAULT_DATA = [
-  {
-    id: "p1",
-    name: "فيلا سكنية - المنصور",
-    client: "عائلة الكاظمي",
-    contractor: "شركة الرافدين للمقاولات",
-    contractValue: 450000000,
-    consultFee: 22000000,
-    plannedProgress: 65,
-    ownerMode: false,
-    stages: [
-      { name: "الحفريات والأسس", weight: 20, planned: 100, actual: 100, moistureGate: true },
-      { name: "الهيكل الخرساني", weight: 30, planned: 90, actual: 72, moistureGate: true },
-      { name: "البناء بالطابوق الأصفر والعزل", weight: 25, planned: 60, actual: 40, moistureGate: false },
-      { name: "الإنهاءات والتسليم", weight: 25, planned: 10, actual: 0, moistureGate: false }
-    ],
-    payments: [
-      { stage: "الدفعة الأولى (الأسس)", pct: 20, status: "مصروفة", ncrOpen: false },
-      { stage: "الدفعة الثانية (الهيكل)", pct: 30, status: "بانتظار التوصية", ncrOpen: true }
-    ],
-    qc: [
-      { item: "فحص تزهّر الأملاح والرطوبة في الطابوق الأصفر", status: "غير مطابق", note: "مطلوب معالجة قبل التلييص" },
-      { item: "العزل المائي للأسس والفضاءات الرطبة", status: "مطابق", note: "تم التوثيق" }
-    ],
-    risks: [
-      { title: "تأخر توريد مواد العزل", impact: "عالي", vo: "أمر تغييري #1: إضافة طبقة حماية إضافية" }
-    ],
-    contractText: ""
-  },
-  {
-    id: "p2",
-    name: "مجمع تجاري - الكرادة",
-    client: "شركة الأفق الاستثمارية",
-    contractor: "مجموعة دجلة الهندسية",
-    contractValue: 1200000000,
-    consultFee: 55000000,
-    plannedProgress: 45,
-    ownerMode: false,
-    stages: [
-      { name: "الحفريات والأسس", weight: 25, planned: 100, actual: 100, moistureGate: true },
-      { name: "الهيكل الخرساني", weight: 35, planned: 60, actual: 58, moistureGate: true },
-      { name: "العزل والميكانيك", weight: 20, planned: 15, actual: 12, moistureGate: true },
-      { name: "الإنهاءات", weight: 20, planned: 0, actual: 0, moistureGate: false }
-    ],
-    payments: [
-      { stage: "الدفعة الأولى", pct: 25, status: "مصروفة", ncrOpen: false }
-    ],
-    qc: [
-      { item: "فحص مقاومة الكونكريت", status: "مطابق", note: "ضمن الحدود" }
-    ],
-    risks: [],
-    contractText: ""
-  }
-];
-
-let projects = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_DATA;
-let activeId = projects[0]?.id;
-let activeTab = "schedule";
-
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-  const cfg = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-  if (cfg.firebase && cfg.firebase.databaseURL) {
-    const url = cfg.firebase.databaseURL.replace(/\/$/, "") + "/consultancy_projects.json";
-    fetch(url, { method: "PUT", body: JSON.stringify(projects) }).catch(() => {});
-  }
-}
-
-function curProject() {
-  return projects.find(p => p.id === activeId) || projects[0];
-}
-
-function calcActual(p) {
-  const totalW = p.stages.reduce((s, x) => s + Number(x.weight || 0), 0) || 100;
-  const sum = p.stages.reduce((s, x) => s + (Number(x.weight || 0) * Number(x.actual || 0)), 0);
-  return Math.round(sum / totalW);
-}
-
-function calcPlanned(p) {
-  const totalW = p.stages.reduce((s, x) => s + Number(x.weight || 0), 0) || 100;
-  const sum = p.stages.reduce((s, x) => s + (Number(x.weight || 0) * Number(x.planned || 0)), 0);
-  return Math.round(sum / totalW);
-}
-
-function renderSidebar() {
-  const el = document.getElementById("projectList");
-  el.innerHTML = projects.map(p => {
-    const act = calcActual(p);
-    const plan = calcPlanned(p);
-    const gap = plan - act;
-    const dot = gap > 12 ? "dot-bad" : gap > 3 ? "dot-warn" : "dot-ok";
-    return `<button class="proj-item ${p.id === activeId ? "active" : ""}" onclick="selectProject('${p.id}')">
-      <div><span class="dot ${dot}"></span><strong>${p.name}</strong></div>
-      <div style="font-size:.78rem; opacity:.85; margin-top:3px;">فعلي ${act}% / مخطط ${plan}%</div>
-    </button>`;
-  }).join("");
-}
-
-function renderMain() {
-  const p = curProject();
-  if (!p) return;
-  const act = calcActual(p);
-  const plan = calcPlanned(p);
-  const gap = plan - act;
-  const openNCR = p.qc.filter(q => q.status === "غير مطابق").length;
-
-  document.getElementById("pTitle").textContent = p.name;
-  document.getElementById("pMeta").textContent = `الجهة المستفيدة: ${p.client} | المقاول: ${p.contractor}`;
-  document.getElementById("ownerBtn").textContent = `وضع عرض المالك: ${p.ownerMode ? "مفعل" : "مغلق"}`;
-
-  document.getElementById("kpis").innerHTML = `
-    <div class="card"><div style="color:var(--slate);font-size:.82rem;">الإنجاز الفعلي</div><div class="kpi-val">${act}%</div></div>
-    <div class="card"><div style="color:var(--slate);font-size:.82rem;">الإنجاز المخطط</div><div class="kpi-val">${plan}%</div></div>
-    <div class="card"><div style="color:var(--slate);font-size:.82rem;">انحراف الجدول</div><div class="kpi-val" style="color:${gap>0?'var(--bad)':'var(--ok)'}">${gap > 0 ? '-' + gap + '%' : '+' + Math.abs(gap) + '%'}</div></div>
-    <div class="card"><div style="color:var(--slate);font-size:.82rem;">ملاحظات حرجة (NCR)</div><div class="kpi-val">${openNCR}</div></div>
-    <div class="card"><div style="color:var(--slate);font-size:.82rem;">قيمة العقد</div><div class="kpi-val">${Number(p.contractValue||0).toLocaleString()}</div></div>
-  `;
-
-  const banner = document.getElementById("crisisBanner");
-  if (gap > 5 || openNCR > 0) {
-    banner.innerHTML = `<div class="alert-box">
-      <strong>رادار الأزمات والتلافي التلقائي:</strong>
-      ${gap > 0 ? `المشروع متأخر بـ ${gap}%. الحلول المقترحة: إضافة وردية عمل، تداخل الفقرات غير المتعارضة (Fast-Tracking)، وتكثيف توريد المواد.` : ""}
-      ${openNCR > 0 ? `يوجد ${openNCR} ملاحظة عدم مطابقة مفتوحة؛ يُنصح بتعليق صرف الدفعة المرتبطة لحين المعالجة.` : ""}
-    </div>`;
-  } else {
-    banner.innerHTML = "";
-  }
-
-  renderTab(p);
-}
-
-function renderTab(p) {
-  const box = document.getElementById("tabContent");
-  if (activeTab === "schedule") {
-    box.innerHTML = `
-      <h3 style="margin-top:0;">جدول تقدم العمل ومحرك الاستدراك</h3>
-      <table>
-        <thead><tr><th>الفقرة</th><th>الوزن %</th><th>المخطط %</th><th>الفعلي %</th><th>بوابة العزل</th><th>تحديث</th></tr></thead>
-        <tbody>
-          ${p.stages.map((s, i) => `
-            <tr>
-              <td>${s.name}</td>
-              <td>${s.weight}%</td>
-              <td>${s.planned}%</td>
-              <td><strong>${s.actual}%</strong></td>
-              <td><span class="badge ${s.moistureGate ? 'b-ok' : 'b-warn'}">${s.moistureGate ? 'مغلقة' : 'مطلوبة'}</span></td>
-              <td><input type="range" min="0" max="100" value="${s.actual}" ${p.ownerMode ? "disabled" : ""} onchange="updateStage(${i}, this.value)" /></td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>`;
-  } else if (activeTab === "payments") {
-    const act = calcActual(p);
-    const openNCR = p.qc.some(q => q.status === "غير مطابق");
-    box.innerHTML = `
-      <h3 style="margin-top:0;">توصية صرف الدفعات بالذكاء الاصطناعي</h3>
-      <table>
-        <thead><tr><th>المرحلة</th><th>نسبة الدفعة</th><th>الحالة</th><th>توصية AI</th><th>إجراء</th></tr></thead>
-        <tbody>
-          ${p.payments.map((pay, i) => {
-            const eligible = act >= pay.pct && !openNCR;
-            const rec = openNCR ? "إيقاف الصرف (NCR)" : (act >= pay.pct ? "يوصى بالصرف" : "صرف مشروط / حجز جزء");
-            const amt = Math.round((p.contractValue * pay.pct) / 100);
-            return `<tr>
-              <td>${pay.stage}</td>
-              <td>${pay.pct}% (${amt.toLocaleString()})</td>
-              <td>${pay.status}</td>
-              <td><span class="badge ${eligible ? 'b-ok' : 'b-bad'}">${rec}</span></td>
-              <td><button class="btn btn-navy" ${p.ownerMode ? "disabled" : ""} onclick="releasePayment(${i}, '${rec}')">اعتماد التوصية</button></td>
-            </tr>`;
-          }).join("")}
-        </tbody>
-      </table>`;
-  } else if (activeTab === "contract") {
-    if (!p.contractText) {
-      p.contractText = `عقد إشراف وتنفيذ مقترح - ${p.name}\nالطرف الأول (الجهة المستفيدة): ${p.client}\nالطرف الثاني (المقاول): ${p.contractor}\nقيمة العقد: ${Number(p.contractValue||0).toLocaleString()}\n- تُصرف الدفعات بناءً على نسب الإنجاز المعتمدة وإغلاق فحوصات الرطوبة والأملاح والعزل.\n- غرامة تأخير تُحتسب تلقائياً عند تجاوز الانحراف المسموح.\n- الأوامر التغييرية تُفصل في ملاحق مستقلة.`;
-    }
-    box.innerHTML = `
-      <h3 style="margin-top:0;">مسودة العقد الذكي ونسب الاستحقاق</h3>
-      <pre id="contractPre">${p.contractText}</pre>
-      <button class="btn btn-amber" onclick="copyContract()">نسخ العقد</button>`;
-  } else if (activeTab === "qc") {
-    box.innerHTML = `
-      <h3 style="margin-top:0;">فحص الجودة والعزل والرطوبة والأملاح (العراق)</h3>
-      <table>
-        <thead><tr><th>البند</th><th>الحالة</th><th>الملاحظة</th><th>تبديل</th></tr></thead>
-        <tbody>
-          ${p.qc.map((q, i) => `
-            <tr>
-              <td>${q.item}</td>
-              <td><span class="badge ${q.status==='مطابق'?'b-ok':'b-bad'}">${q.status}</span></td>
-              <td>${q.note}</td>
-              <td><button class="btn btn-outline" ${p.ownerMode?"disabled":""} onclick="toggleQC(${i})">تغيير الحالة</button></td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>`;
-  } else if (activeTab === "risks") {
-    box.innerHTML = `
-      <h3 style="margin-top:0;">سجل المخاطر والأوامر التغييرية</h3>
-      ${p.risks.length ? p.risks.map(r => `<div class="rec-box" style="margin-bottom:8px;"><strong>${r.title}</strong> — الأثر: ${r.impact} | ${r.vo}</div>`).join("") : "<p>لا توجد مخاطر مسجلة حالياً.</p>"}`;
-  } else if (activeTab === "contractors") {
-    const map = {};
-    projects.forEach(pr => {
-      map[pr.contractor] = map[pr.contractor] || { count: 0, ncr: 0 };
-      map[pr.contractor].count++;
-      map[pr.contractor].ncr += pr.qc.filter(q => q.status === "غير مطابق").length;
-    });
-    box.innerHTML = `
-      <h3 style="margin-top:0;">مقارنة أداء المقاولين عبر المحفظة</h3>
-      <table>
-        <thead><tr><th>المقاول</th><th>عدد المشاريع</th><th>ملاحظات NCR مفتوحة</th></tr></thead>
-        <tbody>
-          ${Object.entries(map).map(([name, info]) => `<tr><td>${name}</td><td>${info.count}</td><td>${info.ncr}</td></tr>`).join("")}
-        </tbody>
-      </table>`;
-  }
-}
-
-function selectProject(id) { activeId = id; renderSidebar(); renderMain(); }
-function switchTab(t) {
-  activeTab = t;
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
-  renderMain();
-}
-function updateStage(i, val) {
-  const p = curProject();
-  p.stages[i].actual = Number(val);
-  save(); renderSidebar(); renderMain();
-}
-function releasePayment(i, rec) {
-  const p = curProject();
-  p.payments[i].status = rec.includes("يوصى") ? "معتمدة للصرف" : rec;
-  save(); renderMain();
-}
-function toggleQC(i) {
-  const p = curProject();
-  p.qc[i].status = p.qc[i].status === "مطابق" ? "غير مطابق" : "مطابق";
-  save(); renderSidebar(); renderMain();
-}
-function toggleOwnerMode() {
-  const p = curProject();
-  p.ownerMode = !p.ownerMode;
-  save(); renderMain();
-}
-function addProjectManual() {
-  const name = document.getElementById("mName").value.trim();
-  if (!name) return;
-  const np = {
-    id: "p_" + Date.now(),
-    name,
-    client: document.getElementById("mClient").value || "جهة مستفيدة",
-    contractor: document.getElementById("mContractor").value || "مقاول",
-    contractValue: Number(document.getElementById("mContractValue").value || 0),
-    consultFee: Number(document.getElementById("mFee").value || 0),
-    ownerMode: false,
-    stages: [
-      { name: "الأسس", weight: 25, planned: 20, actual: 0, moistureGate: false },
-      { name: "الهيكل", weight: 35, planned: 0, actual: 0, moistureGate: false },
-      { name: "العزل والإنهاءات", weight: 40, planned: 0, actual: 0, moistureGate: false }
-    ],
-    payments: [{ stage: "الدفعة الأولى", pct: 25, status: "بانتظار التوصية", ncrOpen: false }],
-    qc: [{ item: "فحص الرطوبة والعزل", status: "غير مطابق", note: "بانتظار الفحص الموقعي" }],
-    risks: [],
-    contractText: ""
-  };
-  projects.push(np);
-  activeId = np.id;
-  save(); closeModal("addModal"); renderSidebar(); renderMain();
-}
-
-async function runSmartAnalysis(simulate) {
-  const name = document.getElementById("smartName").value.trim() || "مشروع جديد (تحليل صور)";
-  const budget = Number(document.getElementById("smartBudget").value || 300000000);
-  const cfg = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-  const files = Array.from(document.getElementById("smartFiles").files || []);
-
-  if (!simulate && cfg.geminiKey && files.length) {
-    try {
-      const toBase64 = f => new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = () => res(r.result.split(",")[1]);
-        r.onerror = rej;
-        r.readAsDataURL(f);
-      });
-      const parts = [{ text: "حلل هذه المخططات/التندر وأرجع ملخصاً عربياً قصيراً للعقد ونسب الدفعات." }];
-      for (const f of files.slice(0, 3)) {
-        parts.push({ inline_data: { mime_type: f.type || "image/jpeg", data: await toBase64(f) } });
+    const DEFAULT_PROJECTS = [
+      {
+        id: "mansour-villa",
+        name: "فيلا سكنية - المنصور",
+        client: "عائلة الكاظمي",
+        contractor: "شركة الرافدين للمقاولات",
+        actual: 52,
+        planned: 65,
+        ncr: 1,
+        contractValue: 450000000,
+        payments: [
+          { stage: "الدفعة الأولى (الأسس)", pct: 20, amount: 90000000, status: "مصروفة", ai: "إيقاف الصرف (NCR)" },
+          { stage: "الدفعة الثانية (الهيكل)", pct: 30, amount: 135000000, status: "بانتظار التوصية", ai: "إيقاف الصرف (NCR)" }
+        ]
+      },
+      {
+        id: "karrada-mall",
+        name: "مجمع تجاري - الكرادة",
+        client: "شركة الكرادة للاستثمار",
+        contractor: "مقاولات بغداد المتحدة",
+        actual: 48,
+        planned: 49,
+        ncr: 0,
+        contractValue: 1200000000,
+        payments: [
+          { stage: "الدفعة الأولى (الأسس)", pct: 25, amount: 300000000, status: "مصروفة", ai: "مؤهلة للصرف" }
+        ]
       }
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`, {
+    ];
+
+    let projects = JSON.parse(localStorage.getItem(STORAGE_KEYS.projects) || "null") || DEFAULT_PROJECTS;
+    let activeId = localStorage.getItem(STORAGE_KEYS.activeId) || projects[0].id;
+    let activeTab = "payments";
+    let pendingDraftProject = null;
+
+    function saveProjects() {
+      localStorage.setItem(STORAGE_KEYS.projects, JSON.stringify(projects));
+      localStorage.setItem(STORAGE_KEYS.activeId, activeId);
+    }
+
+    function renderProjectsList() {
+      const el = document.getElementById("projectsList");
+      el.innerHTML = projects.map(p => {
+        const isActive = p.id === activeId;
+        const dot = p.ncr > 0 ? "🔴" : "🟢";
+        return `
+          <div class="project-item ${isActive ? "active" : ""}" data-id="${p.id}">
+            <div>${dot} <strong>${p.name}</strong></div>
+            <div style="font-size:0.85rem;color:#cbd5e1;margin-top:4px;">فعلي ${p.actual}% / مخطط ${p.planned}%</div>
+          </div>
+        `;
+      }).join("");
+
+      el.querySelectorAll(".project-item").forEach(item => {
+        item.onclick = () => {
+          activeId = item.dataset.id;
+          saveProjects();
+          renderAll();
+        };
+      });
+    }
+
+    function renderWorkspace() {
+      const p = projects.find(x => x.id === activeId) || projects[0];
+      const variance = p.actual - p.planned;
+      const ws = document.getElementById("projectWorkspace");
+
+      const paymentsRows = p.payments.map((pay, idx) => `
+        <tr>
+          <td>${pay.stage}</td>
+          <td>${pay.pct}% (${Number(pay.amount).toLocaleString()})</td>
+          <td>${pay.status}</td>
+          <td><span class="badge-stop">${pay.ai}</span></td>
+          <td><button class="btn btn-dark" style="padding:6px 10px;font-size:0.8rem;" onclick="approvePayment(${idx})">اعتماد التوصية</button></td>
+        </tr>
+      `).join("");
+
+      ws.innerHTML = `
+        <h2 style="margin:0 0 6px;">${p.name}</h2>
+        <div style="color:var(--muted);font-size:0.9rem;margin-bottom:12px;">
+          الجهة المستفيدة: ${p.client} | المقاول: ${p.contractor}
+        </div>
+        <div class="grid-2">
+          <div class="metric"><div>الإنجاز الفعلي</div><div class="val">${p.actual}%</div></div>
+          <div class="metric"><div>الإنجاز المخطط</div><div class="val">${p.planned}%</div></div>
+          <div class="metric"><div>انحراف الجدول</div><div class="val" style="color:var(--danger);">${variance}%</div></div>
+          <div class="metric"><div>ملاحظات حرجة (NCR)</div><div class="val">${p.ncr}</div></div>
+        </div>
+        <div class="metric" style="margin-top:10px;">
+          <div>قيمة العقد</div>
+          <div class="val">${Number(p.contractValue).toLocaleString()}</div>
+        </div>
+        <div class="alert" style="margin-top:12px;">
+          <strong>رادار الأزمات والتلافي التلقائي:</strong> المشروع متأخر بـ ${Math.abs(variance)}%. يوجد ${p.ncr} ملاحظة عدم مطابقة مفتوحة؛ يُنصح بتعليق صرف الدفعات المرتبطة لحين المعالجة.
+        </div>
+
+        <div class="tabs">
+          <button class="tab ${activeTab === "payments" ? "active" : ""}" onclick="switchTab('payments')">الدفعات وتوصية AI</button>
+          <button class="tab ${activeTab === "qc" ? "active" : ""}" onclick="switchTab('qc')">الجودة والعزل (العراق)</button>
+        </div>
+
+        ${activeTab === "payments" ? `
+          <h3 style="margin:8px 0;">توصية صرف الدفعات بالذكاء الاصطناعي</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>المرحلة</th><th>نسبة الدفعة</th><th>الحالة</th><th>توصية AI</th><th>إجراء</th></tr>
+              </thead>
+              <tbody>${paymentsRows}</tbody>
+            </table>
+          </div>
+        ` : `
+          <div class="result-box">فحص العزل والرطوبة والملوحة (الطابوق الأصفر / الأسس) وفق المعايير العراقية: يتطلب إغلاق NCR قبل رفع الإيقاف.</div>
+        `}
+      `;
+    }
+
+    window.switchTab = (tab) => { activeTab = tab; renderWorkspace(); };
+    window.approvePayment = (idx) => {
+      const p = projects.find(x => x.id === activeId);
+      if (!p) return;
+      p.payments[idx].status = "إيقاف الصرف (NCR)";
+      p.payments[idx].ai = "إيقاف الصرف (NCR)";
+      saveProjects();
+      renderWorkspace();
+    };
+
+    function renderAll() {
+      renderProjectsList();
+      renderWorkspace();
+    }
+
+    // Settings Modal
+    const settingsModal = document.getElementById("settingsModal");
+    document.getElementById("openSettingsBtn").onclick = () => {
+      document.getElementById("geminiKeyInput").value = localStorage.getItem(STORAGE_KEYS.geminiKey) || "";
+      document.getElementById("firebaseJsonInput").value = localStorage.getItem(STORAGE_KEYS.firebaseCfg) || "";
+      settingsModal.classList.add("open");
+    };
+    document.getElementById("closeSettingsBtn").onclick = () => settingsModal.classList.remove("open");
+    document.getElementById("saveSettingsBtn").onclick = () => {
+      localStorage.setItem(STORAGE_KEYS.geminiKey, document.getElementById("geminiKeyInput").value.trim());
+      localStorage.setItem(STORAGE_KEYS.firebaseCfg, document.getElementById("firebaseJsonInput").value.trim());
+      alert("تم حفظ الإعدادات محلياً.");
+      settingsModal.classList.remove("open");
+    };
+
+    // Vision Modal + Real Gemini API Call
+    const visionModal = document.getElementById("visionModal");
+    const errBox = document.getElementById("visionErrorBox");
+    const resBox = document.getElementById("visionResultBox");
+    const commitBtn = document.getElementById("commitProjectBtn");
+
+    function resetVisionState() {
+      pendingDraftProject = null;
+      errBox.style.display = "none";
+      errBox.textContent = "";
+      resBox.style.display = "none";
+      resBox.textContent = "";
+      commitBtn.style.display = "none";
+    }
+
+    document.getElementById("openVisionBtn").onclick = () => {
+      resetVisionState();
+      visionModal.classList.add("open");
+    };
+    document.getElementById("closeVisionBtn").onclick = () => {
+      resetVisionState();
+      visionModal.classList.remove("open");
+    };
+
+    async function compressImageForGemini(file, maxSide = 1280, quality = 0.78) {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", quality).split(",")[1];
+    }
+
+    async function callGeminiVisionReal(file, projectName, tenderValue) {
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.geminiKey) || "").trim();
+      if (!apiKey) throw new Error("مفتاح Gemini API غير محفوظ محلياً في المتصفح.");
+      if (!file) throw new Error("يرجى اختيار صورة أولاً.");
+
+      const base64Data = await compressImageForGemini(file);
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+
+      const prompt = [
+        "أنت مهندس استشاري وإشراف وفق المعايير العراقية.",
+        `المشروع: ${projectName || "غير محدد"} | قيمة العقد: ${tenderValue || "غير محددة"}.`,
+        "حلل الصورة وأرجع JSON فقط بالمفاتيح: stages (3 عناصر: name, pct), qc_gate, summary."
+      ].join("\n");
+
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts }] })
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+            ]
+          }],
+          generationConfig: { temperature: 0.2, responseMimeType: "application/json" }
+        })
       });
-      const json = await resp.json();
-      const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text || "تم التحليل.";
-      document.getElementById("smartDraft").innerHTML = `<pre>${txt}</pre><button class="btn btn-navy" onclick="commitSmart('${name.replace(/'/g,"")}', ${budget})">اعتماد وتثبيت المشروع</button>`;
-      return;
-    } catch (e) {
-      alert("تعذر الاتصال بـ Gemini API، سيتم عرض مسودة محاكاة.");
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      }
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!raw) throw new Error("رد فارغ من Gemini API.");
+      return JSON.parse(raw);
     }
-  }
-  document.getElementById("smartDraft").innerHTML = `<div class="rec-box"><strong>مسودة محاكاة:</strong> تم استخراج 3 مراحل رئيسية وربط الدفعات بـ 25% / 35% / 40% مع بوابة عزل ورطوبة.</div>
-    <button class="btn btn-navy" onclick="commitSmart('${name.replace(/'/g,"")}', ${budget})">اعتماد وتثبيت المشروع</button>`;
-}
 
-function commitSmart(name, budget) {
-  const np = {
-    id: "p_" + Date.now(),
-    name,
-    client: "جهة مستفيدة (من التحليل)",
-    contractor: "مقاول متعاقد",
-    contractValue: budget,
-    consultFee: Math.round(budget * 0.05),
-    ownerMode: false,
-    stages: [
-      { name: "الأسس والحفريات", weight: 25, planned: 30, actual: 10, moistureGate: false },
-      { name: "الهيكل الخرساني", weight: 35, planned: 0, actual: 0, moistureGate: false },
-      { name: "العزل والإنهاءات", weight: 40, planned: 0, actual: 0, moistureGate: false }
-    ],
-    payments: [
-      { stage: "الدفعة الأولى", pct: 25, status: "بانتظار التوصية", ncrOpen: false },
-      { stage: "الدفعة الثانية", pct: 60, status: "معلّقة", ncrOpen: false }
-    ],
-    qc: [{ item: "فحص الرطوبة والأملاح والعزل", status: "غير مطابق", note: "بوابة إلزامية قبل الصرف" }],
-    risks: [],
-    contractText: ""
-  };
-  projects.push(np);
-  activeId = np.id;
-  save(); closeModal("smartModal"); renderSidebar(); renderMain();
-}
+    document.getElementById("runGeminiVisionBtn").onclick = async () => {
+      errBox.style.display = "none";
+      resBox.style.display = "block";
+      resBox.textContent = "جاري الاتصال المباشر بـ Gemini Vision...";
+      commitBtn.style.display = "none";
 
-function saveSettings() {
-  const geminiKey = document.getElementById("cfgGeminiKey").value.trim();
-  let firebase = {};
-  try { firebase = JSON.parse(document.getElementById("cfgFirebase").value || "{}"); } catch {}
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify({ geminiKey, firebase }));
-  closeModal("settingsModal");
-  alert("تم حفظ الإعدادات محلياً.");
-}
+      const file = document.getElementById("visionFiles").files[0];
+      const name = document.getElementById("visionProjectName").value.trim();
+      const tender = Number(document.getElementById("visionTenderValue").value.replace(/[^\d]/g, "")) || 0;
 
-function copyContract() {
-  navigator.clipboard?.writeText(document.getElementById("contractPre").textContent || "");
-  alert("تم نسخ العقد.");
-}
+      try {
+        const analysis = await callGeminiVisionReal(file, name, tender);
+        resBox.textContent = "استجابة حقيقية من Gemini Vision:\n" + JSON.stringify(analysis, null, 2);
+        pendingDraftProject = {
+          id: "proj-" + Date.now(),
+          name: name || "مشروع جديد - تحليل Vision",
+          client: "جهة مستفيدة",
+          contractor: "مقاول معتمد",
+          actual: 0,
+          planned: 10,
+          ncr: 0,
+          contractValue: tender,
+          payments: (analysis.stages || []).map((s, i) => ({
+            stage: s.name || `المرحلة ${i + 1}`,
+            pct: s.pct || 33,
+            amount: Math.round((tender * (s.pct || 33)) / 100),
+            status: "بانتظار التوصية",
+            ai: analysis.qc_gate || "بوابة عزل ورطوبة"
+          }))
+        };
+        commitBtn.style.display = "block";
+      } catch (err) {
+        resBox.style.display = "none";
+        errBox.style.display = "block";
+        errBox.textContent = "فشل الربط الحقيقي (لم يتم السقوط إلى المحاكاة): " + err.message;
+      }
+    };
 
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(projects, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "consultancy-projects.json";
-  a.click();
-}
+    document.getElementById("runSimulationBtn").onclick = () => {
+      errBox.style.display = "none";
+      const name = document.getElementById("visionProjectName").value.trim();
+      const tender = Number(document.getElementById("visionTenderValue").value.replace(/[^\d]/g, "")) || 0;
+      resBox.style.display = "block";
+      resBox.textContent = "مسودة محاكاة: تم استخراج 3 مراحل رئيسية وربط الدفعات بـ 25% / 35% / 40% مع بوابة عزل ورطوبة.";
+      pendingDraftProject = {
+        id: "sim-" + Date.now(),
+        name: name || "مشروع محاكاة",
+        client: "جهة مستفيدة",
+        contractor: "مقاول معتمد",
+        actual: 0, planned: 10, ncr: 0, contractValue: tender,
+        payments: [
+          { stage: "المرحلة 1", pct: 25, amount: tender * 0.25, status: "بانتظار التوصية", ai: "بوابة عزل" },
+          { stage: "المرحلة 2", pct: 35, amount: tender * 0.35, status: "بانتظار التوصية", ai: "بوابة عزل" },
+          { stage: "المرحلة 3", pct: 40, amount: tender * 0.40, status: "بانتظار التوصية", ai: "بوابة عزل" }
+        ]
+      };
+      commitBtn.style.display = "block";
+    };
 
-function openModal(id) { document.getElementById(id).classList.add("open"); }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    commitBtn.onclick = () => {
+      if (!pendingDraftProject) return;
+      projects.unshift(pendingDraftProject);
+      activeId = pendingDraftProject.id;
+      saveProjects();
+      resetVisionState();
+      visionModal.classList.remove("open");
+      renderAll();
+    };
 
-renderSidebar();
-renderMain();
-</script>
+    document.getElementById("addManualBtn").onclick = () => {
+      const name = prompt("اسم المشروع الجديد:");
+      if (!name) return;
+      const proj = {
+        id: "man-" + Date.now(), name, client: "جهة مستفيدة", contractor: "مقاول",
+        actual: 0, planned: 5, ncr: 0, contractValue: 0, payments: []
+      };
+      projects.unshift(proj);
+      activeId = proj.id;
+      saveProjects();
+      renderAll();
+    };
+
+    document.getElementById("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(projects, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "consultancy-projects-backup.json";
+      a.click();
+    };
+
+    renderAll();
+  </script>
 </body>
 </html>
